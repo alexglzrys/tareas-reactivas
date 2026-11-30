@@ -1,5 +1,6 @@
 import { CirclePlus, Layers, PlusCircle, Type } from "lucide-react";
-import type { Category } from "../types";
+import type { Category, Todo } from "../types";
+import { useState, type ChangeEvent, type SubmitEvent } from "react";
 
 const categories: Category[] = [
   "General",
@@ -9,14 +10,58 @@ const categories: Category[] = [
   "Estudio",
 ];
 
-export const TodoInput = () => {
+interface FormState {
+  title: string;
+  category: Category;
+}
+
+const initialFormState: FormState = {
+  title: "",
+  category: "General",
+};
+
+interface TodoInputProps {
+  onHandleAddTodo: (todo: Todo) => void;
+}
+
+export const TodoInput = ({ onHandleAddTodo }: TodoInputProps) => {
+  const [form, setForm] = useState<FormState>(initialFormState);
+
+  // Manejador de cambio de valor en campos de formulario (inputs controlados)
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
+    const { id, value } = e.target;
+
+    setForm((prevForm) => ({
+      ...prevForm,
+      [id]: value,
+    }));
+  };
+
+  // Función para procesar el envío de la nueva tarea
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (form.title.trim().length === 0) return;
+
+    const newTodo: Todo = {
+      ...form,
+      id: self.crypto.randomUUID(),
+      createdAt: Date.now(),
+      completed: false,
+    };
+
+    onHandleAddTodo(newTodo);
+    setForm(initialFormState);
+  };
+
   return (
     <div className="p-6 border bg-white rounded-2xl border-slate-200 shadow-sm">
       <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
         <CirclePlus size={20} className="text-indigo-500" />
         Nueva Tarea
       </h3>
-      <form className="space-y-4">
+      <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="relative group">
           <label
             htmlFor="title"
@@ -32,6 +77,8 @@ export const TodoInput = () => {
               required
               placeholder="Ej. Comprar café..."
               className="bg-transparent border-none outline-none w-full text-slate-700 placeholder:text-shadow-amber-400"
+              value={form.title}
+              onChange={handleChange}
             />
           </div>
         </div>
@@ -47,6 +94,8 @@ export const TodoInput = () => {
             <select
               id="category"
               className="bg-transparent border-none outline-none w-full text-slate-700 cursor-pointer appearance-none"
+              value={form.category}
+              onChange={handleChange}
             >
               {categories.map((currentCategory) => (
                 <option key={currentCategory} value={currentCategory}>

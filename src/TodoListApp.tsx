@@ -1,7 +1,16 @@
+import { useState } from "react";
 import { TodoHeader } from "./components/TodoHeader";
 import { TodoInput } from "./components/TodoInput";
+import type { Todo } from "./types";
 
 export const TodoListApp = () => {
+  const [todo, setTodo] = useState<Todo[]>([]);
+
+  // Función para registrar una nueva tarea
+  const handleAddTodo = (todo: Todo): void => {
+    setTodo((prevTodo) => [...prevTodo, todo]);
+  };
+
   return (
     <>
       <main className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6">
@@ -12,7 +21,7 @@ export const TodoListApp = () => {
             <section className="lg:col-span-7 order-2 lg:order-1"></section>
 
             <aside className="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-8">
-              <TodoInput />
+              <TodoInput onHandleAddTodo={handleAddTodo} />
             </aside>
           </section>
         </div>
