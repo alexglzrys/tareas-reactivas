@@ -1,5 +1,6 @@
 import { ClipboardList } from "lucide-react";
 import type { Todo } from "../types";
+import { TodoItem } from "./TodoItem";
 
 interface TodoListProps {
   todos: Todo[];
@@ -20,7 +21,7 @@ export const TodoList = ({ todos }: TodoListProps) => {
       ) : (
         <ul className="space-y-1 overflow-y-auto pr-2">
           {todos.map((todo) => (
-            <li key={todo.id}>{todo.title}</li>
+            <TodoItem key={todo.id} todo={todo} />
           ))}
         </ul>
       )}
