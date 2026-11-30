@@ -5,8 +5,13 @@ import { TodoItem } from "./TodoItem";
 interface TodoListProps {
   todos: Todo[];
   onHandleRemoveTodo: (id: Todo["id"]) => void;
+  onHandleUpdateTodoTitle: (id: Todo["id"], title: string) => void;
 }
-export const TodoList = ({ todos, onHandleRemoveTodo }: TodoListProps) => {
+export const TodoList = ({
+  todos,
+  onHandleRemoveTodo,
+  onHandleUpdateTodoTitle,
+}: TodoListProps) => {
   return (
     <>
       {todos.length === 0 ? (
@@ -26,6 +31,7 @@ export const TodoList = ({ todos, onHandleRemoveTodo }: TodoListProps) => {
               key={todo.id}
               todo={todo}
               onHandleRemoveTodo={onHandleRemoveTodo}
+              onHandleUpdateTodoTitle={onHandleUpdateTodoTitle}
             />
           ))}
         </ul>

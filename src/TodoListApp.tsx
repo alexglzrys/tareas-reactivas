@@ -20,6 +20,21 @@ export const TodoListApp = () => {
     );
   };
 
+  // Función para actualizar el titulo de una tarea por su id
+  const handleUpdateTodoTitle = (id: Todo["id"], title: string) => {
+    setTodos((prevTodos) =>
+      prevTodos.map((currentTodo) => {
+        if (currentTodo.id === id) {
+          return {
+            ...currentTodo,
+            title,
+          };
+        }
+        return currentTodo;
+      }),
+    );
+  };
+
   return (
     <>
       <Toaster />
@@ -29,7 +44,11 @@ export const TodoListApp = () => {
 
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <section className="lg:col-span-7 order-2 lg:order-1">
-              <TodoList todos={todos} onHandleRemoveTodo={handleRemoveTodo} />
+              <TodoList
+                todos={todos}
+                onHandleRemoveTodo={handleRemoveTodo}
+                onHandleUpdateTodoTitle={handleUpdateTodoTitle}
+              />
             </section>
 
             <aside className="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-8">
