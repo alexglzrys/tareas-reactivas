@@ -13,6 +13,13 @@ export const TodoListApp = () => {
     setTodos((prevTodos) => [...prevTodos, todo]);
   };
 
+  // Función para eliminar una tarea por su id
+  const handleRemoveTodo = (id: Todo["id"]): void => {
+    setTodos((prevTodos) =>
+      prevTodos.filter((currentTodo) => currentTodo.id !== id),
+    );
+  };
+
   return (
     <>
       <Toaster />
@@ -22,7 +29,7 @@ export const TodoListApp = () => {
 
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <section className="lg:col-span-7 order-2 lg:order-1">
-              <TodoList todos={todos} />
+              <TodoList todos={todos} onHandleRemoveTodo={handleRemoveTodo} />
             </section>
 
             <aside className="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-8">

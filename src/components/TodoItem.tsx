@@ -1,11 +1,40 @@
 import { Check, Edit3, Save, Tag, Trash2, X } from "lucide-react";
 import type { Todo } from "../types";
+import { toast } from "sonner";
 
 interface TodoItemProps {
   todo: Todo;
+  onHandleRemoveTodo: (id: Todo["id"]) => void;
 }
 
-export const TodoItem = ({ todo }: TodoItemProps) => {
+export const TodoItem = ({ todo, onHandleRemoveTodo }: TodoItemProps) => {
+  // Función para eliminar una tarea existente
+  const handleDelete = (id: Todo["id"]) => {
+    // Guardamos el título por seguridad antes de desmontar el componente
+    const deletedTitle = todo.title;
+    // Mostrar ventana de confirmación (librería sonner) antes de eliminar la tarea
+    toast.warning(`¿Deseas eliminar ${todo.title}?`, {
+      description: "Esta acción no se puede deshacer",
+      duration: Infinity,
+      icon: <Trash2 size={16} className="text-red-500" />,
+      action: {
+        label: "Eliminar",
+        onClick: () => {
+          onHandleRemoveTodo(id);
+          toast.success("Tarea eliminada correctamente", {
+            description: `Se ha borrado ${deletedTitle}`,
+            duration: 2000,
+          });
+        },
+      },
+      cancel: {
+        // Cerrar la notificación si el usuario decide cancelar la acción
+        label: "Cancelar",
+        onClick: () => toast.dismiss(),
+      },
+    });
+  };
+
   return (
     <li
       className={`flex items-center justify-between p-4 mb-3 transition-all duration-200 bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md group ${todo.completed ? "completed" : "editing"}`}
@@ -63,6 +92,7 @@ export const TodoItem = ({ todo }: TodoItemProps) => {
           <button
             className="px-3 py-2 text-sm font-medium text-red-500 bg-red-50 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-red-100 hover:text-red-700"
             title="Eliminar tarea"
+            onClick={() => handleDelete(todo.id)}
           >
             <Trash2 size={18} />
           </button>

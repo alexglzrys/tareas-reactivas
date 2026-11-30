@@ -4,8 +4,9 @@ import { TodoItem } from "./TodoItem";
 
 interface TodoListProps {
   todos: Todo[];
+  onHandleRemoveTodo: (id: Todo["id"]) => void;
 }
-export const TodoList = ({ todos }: TodoListProps) => {
+export const TodoList = ({ todos, onHandleRemoveTodo }: TodoListProps) => {
   return (
     <>
       {todos.length === 0 ? (
@@ -21,7 +22,11 @@ export const TodoList = ({ todos }: TodoListProps) => {
       ) : (
         <ul className="space-y-1 overflow-y-auto pr-2">
           {todos.map((todo) => (
-            <TodoItem key={todo.id} todo={todo} />
+            <TodoItem
+              key={todo.id}
+              todo={todo}
+              onHandleRemoveTodo={onHandleRemoveTodo}
+            />
           ))}
         </ul>
       )}
