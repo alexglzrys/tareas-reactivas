@@ -1,3 +1,4 @@
+import { Toaster } from "sonner";
 import { useState } from "react";
 import { TodoHeader } from "./components/TodoHeader";
 import { TodoInput } from "./components/TodoInput";
@@ -14,6 +15,7 @@ export const TodoListApp = () => {
 
   return (
     <>
+      <Toaster />
       <main className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <TodoHeader />
