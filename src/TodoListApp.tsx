@@ -35,6 +35,21 @@ export const TodoListApp = () => {
     );
   };
 
+  // Función para alternar el estado de una tarea por su id (Completado / No completado)
+  const handleToggleTodoStatus = (id: Todo["id"]) => {
+    setTodos((prevTodos) =>
+      prevTodos.map((currentTodo) => {
+        if (currentTodo.id === id) {
+          return {
+            ...currentTodo,
+            completed: !currentTodo.completed,
+          };
+        }
+        return currentTodo;
+      }),
+    );
+  };
+
   return (
     <>
       <Toaster />
@@ -48,6 +63,7 @@ export const TodoListApp = () => {
                 todos={todos}
                 onHandleRemoveTodo={handleRemoveTodo}
                 onHandleUpdateTodoTitle={handleUpdateTodoTitle}
+                onHandleToggleTodoStatus={handleToggleTodoStatus}
               />
             </section>
 

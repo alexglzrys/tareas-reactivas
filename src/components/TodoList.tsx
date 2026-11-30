@@ -6,11 +6,13 @@ interface TodoListProps {
   todos: Todo[];
   onHandleRemoveTodo: (id: Todo["id"]) => void;
   onHandleUpdateTodoTitle: (id: Todo["id"], title: string) => void;
+  onHandleToggleTodoStatus: (id: Todo["id"]) => void;
 }
 export const TodoList = ({
   todos,
   onHandleRemoveTodo,
   onHandleUpdateTodoTitle,
+  onHandleToggleTodoStatus,
 }: TodoListProps) => {
   return (
     <>
@@ -32,6 +34,7 @@ export const TodoList = ({
               todo={todo}
               onHandleRemoveTodo={onHandleRemoveTodo}
               onHandleUpdateTodoTitle={onHandleUpdateTodoTitle}
+              onHandleToggleTodoStatus={onHandleToggleTodoStatus}
             />
           ))}
         </ul>

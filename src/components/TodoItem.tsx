@@ -1,18 +1,20 @@
-import { Check, Edit3, Save, Tag, Trash2, X } from "lucide-react";
+import { Check, CheckCircle2, Edit3, Save, Tag, Trash2, X } from "lucide-react";
 import type { Todo } from "../types";
 import { toast } from "sonner";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 interface TodoItemProps {
   todo: Todo;
   onHandleRemoveTodo: (id: Todo["id"]) => void;
   onHandleUpdateTodoTitle: (id: Todo["id"], title: string) => void;
+  onHandleToggleTodoStatus: (id: Todo["id"]) => void;
 }
 
 export const TodoItem = ({
   todo,
   onHandleRemoveTodo,
   onHandleUpdateTodoTitle,
+  onHandleToggleTodoStatus,
 }: TodoItemProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editingTitle, setEditingTitle] = useState("");
@@ -26,6 +28,20 @@ export const TodoItem = ({
       inputRef.current?.select();
     }
   }, [isEditing]);
+
+  // Manejador de eventos onKeyUp
+  const handleKeyUp = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleSaveEdit();
+    } else if (e.key === "Escape") {
+      handleCancelEditing();
+    }
+  };
+
+  // Manejador de eventos onBlur
+  const handleBlur = () => {
+    handleSaveEdit();
+  };
 
   // Función para eliminar una tarea existente
   const handleDelete = (id: Todo["id"]) => {
@@ -82,13 +98,36 @@ export const TodoItem = ({
     setIsEditing(false);
   };
 
+  // Función para alternar el estado de una tarea seleccionada (completado | no completado)
+  const handleToggleTodoStatus = (id: Todo["id"]) => {
+    // Calcular el nuevo estado antes de enviarlo
+    const willBeCompleted = !todo.completed;
+    // Actualizar el estado en el componente padre
+    onHandleToggleTodoStatus(id);
+    // Si la tarea fue marcada como completada, mostrar notificación (el estado es asincróno en React)
+    if (willBeCompleted) {
+      toast.success("Tarea completada", {
+        description: `Buen trabajo, has terminado: ${todo.title}`,
+        icon: (
+          <CheckCircle2 size={18} className="text-green-500 animate-bounce" />
+        ),
+        duration: 3000,
+      });
+    }
+  };
+
   return (
     <li
       className={`flex items-center justify-between p-4 mb-3 transition-all duration-200 bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md group ${todo.completed ? "completed" : "editing"}`}
     >
       <div className="flex items-center gap-4 flex-1">
         <label className="cursor-pointer">
-          <input type="checkbox" className="hidden" />
+          <input
+            type="checkbox"
+            className="hidden"
+            checked={todo.completed}
+            onChange={() => handleToggleTodoStatus(todo.id)}
+          />
           <span
             className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${todo.completed ? "bg-emerald-500 border-emerald-500" : "border-slate-300 hover:border-emerald-400"}`}
           >
@@ -103,6 +142,8 @@ export const TodoItem = ({
               ref={inputRef}
               value={editingTitle}
               onChange={(e) => setEditingTitle(e.target.value)}
+              onKeyUp={handleKeyUp}
+              onBlur={handleBlur}
             />
           ) : (
             <span
