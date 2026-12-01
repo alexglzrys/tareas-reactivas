@@ -1,10 +1,11 @@
-import { Toaster } from "sonner";
+import { toast, Toaster } from "sonner";
 import { useState } from "react";
 import { TodoHeader } from "./components/TodoHeader";
 import { TodoInput } from "./components/TodoInput";
 import type { Category, Todo } from "./types";
 import { TodoList } from "./components/TodoList";
 import { TodoFilters } from "./components/TodoFilters";
+import { Trash2 } from "lucide-react";
 
 export const TodoListApp = () => {
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -58,6 +59,33 @@ export const TodoListApp = () => {
     );
   };
 
+  // Función para eliminar todas las tareas marcadas como completadas
+  const handleRemoveCompletedTodos = () => {
+    toast.warning("¿Deseas continuar?", {
+      description:
+        "Todas las tareas marcadas como completadas serán eliminadas",
+      duration: Infinity,
+      icon: <Trash2 size={16} className="text-red-500" />,
+      action: {
+        label: "Continuar",
+        onClick: () => {
+          setTodos((prevTodos) =>
+            prevTodos.filter((currentTodo) => !currentTodo.completed),
+          );
+          toast.success("Proceso finalizado correctamente", {
+            description:
+              "Se han borrado todas las tareas marcadas como completadas",
+            duration: 2000,
+          });
+        },
+      },
+      cancel: {
+        label: "Cancelar",
+        onClick: () => toast.dismiss(),
+      },
+    });
+  };
+
   // Estado derivado para obtener las tareas que se correspondan con los fltros seleccionados
   const filteredTodos = todos.filter((currentTodo) => {
     // Filtro por campo de búsqueda (título)
@@ -80,12 +108,25 @@ export const TodoListApp = () => {
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
+  // Total de tareas registradas
+  const totalTodos = todos.length;
+  // Total de tareas marcadas como pendientes por hacer
+  const pendingTodos = todos.filter(
+    (currentTodo) => !currentTodo.completed,
+  ).length;
+  // Total de tareas marcadas como completadas
+  const completedTodos = todos.filter(
+    (currentTodo) => currentTodo.completed,
+  ).length;
+  // Vetificar si por lo menos existe una tarea marcada como completada
+  const hasCompletedTodos = todos.some((currentTodo) => currentTodo.completed);
+
   return (
     <>
       <Toaster />
       <main className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
-          <TodoHeader />
+          <TodoHeader totalTodos={totalTodos} pendingTodos={pendingTodos} />
           <section>
             <TodoFilters
               searchQuery={searchQuery}
@@ -99,6 +140,26 @@ export const TodoListApp = () => {
 
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <section className="lg:col-span-7 order-2 lg:order-1">
+              <div className="flex items-center justify-between mb-4 px-2">
+                <h2 className="text-xl font-bold text-slate-800">Mis Tareas</h2>
+                <div className="flex items-center gap-4">
+                  <span className="text-sm font-medium text-slate-400 bg-slate-200/50 px-3 py-1 rounded-full">
+                    {totalTodos} tareas hoy
+                  </span>
+                  {hasCompletedTodos && (
+                    <button
+                      className="group flex items-center gap-2 px-3 py-1.5 text-sm font-bold text-slate-400 hover:text-red-600 bg-transparent hover:bg-red-50 rounded-lg transition-all duration-200 cursor-pointer"
+                      onClick={handleRemoveCompletedTodos}
+                    >
+                      <Trash2
+                        size={14}
+                        className="group-hover:animate-bounce"
+                      />
+                      Limpiar {completedTodos} tareas completadas
+                    </button>
+                  )}
+                </div>
+              </div>
               <TodoList
                 todos={filteredTodos}
                 onHandleRemoveTodo={handleRemoveTodo}

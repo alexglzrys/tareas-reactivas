@@ -1,6 +1,11 @@
 import { CheckCircle, LayoutList, ListTodo } from "lucide-react";
 
-export const TodoHeader = () => {
+interface TodoHeaderProps {
+  totalTodos: number;
+  pendingTodos: number;
+}
+
+export const TodoHeader = ({ totalTodos, pendingTodos }: TodoHeaderProps) => {
   return (
     <header className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
       <div>
@@ -19,7 +24,7 @@ export const TodoHeader = () => {
           </div>
           <div>
             <p className="text-sm font-bold text-slate-400 uppercase">Total</p>
-            <p className="text-xl font-black text-slate-800 ">100</p>
+            <p className="text-xl font-black text-slate-800 ">{totalTodos}</p>
           </div>
         </div>
         <div className="bg-white px-5 py-3 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
@@ -30,7 +35,7 @@ export const TodoHeader = () => {
             <p className="text-sm font-bold text-slate-400 uppercase">
               Pendientes
             </p>
-            <p className="text-xl font-black text-slate-800">50</p>
+            <p className="text-xl font-black text-slate-800">{pendingTodos}</p>
           </div>
         </div>
       </div>
