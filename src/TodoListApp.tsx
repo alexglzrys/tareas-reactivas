@@ -6,6 +6,7 @@ import type { Category, Todo } from "./types";
 import { TodoList } from "./components/TodoList";
 import { TodoFilters } from "./components/TodoFilters";
 import { Trash2 } from "lucide-react";
+import { ProgressIndicator } from "./components/ProgressIndicator";
 
 export const TodoListApp = () => {
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -120,6 +121,9 @@ export const TodoListApp = () => {
   ).length;
   // Vetificar si por lo menos existe una tarea marcada como completada
   const hasCompletedTodos = todos.some((currentTodo) => currentTodo.completed);
+  // Calcular el porcentaje de las tareas completadas
+  const completionPercentage =
+    todos.length === 0 ? 0 : Math.round((completedTodos / totalTodos) * 100);
 
   return (
     <>
@@ -140,6 +144,11 @@ export const TodoListApp = () => {
 
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <section className="lg:col-span-7 order-2 lg:order-1">
+              <section>
+                <ProgressIndicator
+                  completionPercentage={completionPercentage}
+                />
+              </section>
               <div className="flex items-center justify-between mb-4 px-2">
                 <h2 className="text-xl font-bold text-slate-800">Mis Tareas</h2>
                 <div className="flex items-center gap-4">
