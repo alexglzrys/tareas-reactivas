@@ -1,5 +1,5 @@
 import { toast, Toaster } from "sonner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TodoHeader } from "./components/TodoHeader";
 import { TodoInput } from "./components/TodoInput";
 import type { Category, Todo } from "./types";
@@ -8,8 +8,24 @@ import { TodoFilters } from "./components/TodoFilters";
 import { Trash2 } from "lucide-react";
 import { ProgressIndicator } from "./components/ProgressIndicator";
 
+const KEY_STORAGE_TODOS = "taskmaster-react";
+
 export const TodoListApp = () => {
-  const [todos, setTodos] = useState<Todo[]>([]);
+  const [todos, setTodos] = useState<Todo[]>((): Todo[] => {
+    // Al pasar una función a useState, React solo lee y parsea el localStorage una única vez al montar el componente, evitando bloqueos innecesarios en cada re-renderizado.
+    try {
+      const savedTodos = localStorage.getItem(KEY_STORAGE_TODOS);
+      if (!savedTodos) return [];
+      const parsedTodos = JSON.parse(savedTodos);
+      return Array.isArray(parsedTodos) ? parsedTodos : [];
+    } catch (error) {
+      console.error(
+        "Error al tratar de leer las tareas almacenadas en localStorage",
+        error,
+      );
+      return [];
+    }
+  });
   const [searchQuery, setSearchQuery] = useState("");
   const [filterCategory, setFilterCategory] = useState<Category | "Todas">(
     "Todas",
@@ -17,6 +33,18 @@ export const TodoListApp = () => {
   const [filterStatus, setFilterStatus] = useState<
     "all" | "pending" | "completed"
   >("all");
+
+  // Se ejecutará cada vez que se agregues, elimine, edite o marque/desmarque una tarea
+  useEffect(() => {
+    try {
+      localStorage.setItem(KEY_STORAGE_TODOS, JSON.stringify(todos));
+    } catch (error) {
+      console.error(
+        "Error al tratar de almacenar las tareas en localStorage",
+        error,
+      );
+    }
+  }, [todos]);
 
   // Función para registrar una nueva tarea
   const handleAddTodo = (todo: Todo): void => {
