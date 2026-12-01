@@ -2,13 +2,16 @@ import { Toaster } from "sonner";
 import { useState } from "react";
 import { TodoHeader } from "./components/TodoHeader";
 import { TodoInput } from "./components/TodoInput";
-import type { Todo } from "./types";
+import type { Category, Todo } from "./types";
 import { TodoList } from "./components/TodoList";
 import { TodoFilters } from "./components/TodoFilters";
 
 export const TodoListApp = () => {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [filterCategory, setFilterCategory] = useState<Category | "Todas">(
+    "Todas",
+  );
 
   // Función para registrar una nueva tarea
   const handleAddTodo = (todo: Todo): void => {
@@ -58,7 +61,12 @@ export const TodoListApp = () => {
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
 
-    return matchesSearch;
+    // Filtro por categoría
+    const matchesCategory =
+      filterCategory === "Todas" || currentTodo.category === filterCategory;
+
+    // Devolvemos la tarea si se cumplen los siguientes criterios
+    return matchesSearch && matchesCategory;
   });
 
   return (
@@ -71,6 +79,8 @@ export const TodoListApp = () => {
             <TodoFilters
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
+              filterCategory={filterCategory}
+              onFilterCategoryChange={setFilterCategory}
             />
           </section>
 
