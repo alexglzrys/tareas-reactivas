@@ -12,6 +12,9 @@ export const TodoListApp = () => {
   const [filterCategory, setFilterCategory] = useState<Category | "Todas">(
     "Todas",
   );
+  const [filterStatus, setFilterStatus] = useState<
+    "all" | "pending" | "completed"
+  >("all");
 
   // Función para registrar una nueva tarea
   const handleAddTodo = (todo: Todo): void => {
@@ -55,6 +58,7 @@ export const TodoListApp = () => {
     );
   };
 
+  // Estado derivado para obtener las tareas que se correspondan con los fltros seleccionados
   const filteredTodos = todos.filter((currentTodo) => {
     // Filtro por campo de búsqueda (título)
     const matchesSearch = currentTodo.title
@@ -65,8 +69,15 @@ export const TodoListApp = () => {
     const matchesCategory =
       filterCategory === "Todas" || currentTodo.category === filterCategory;
 
+    // Filtro por estado (completado | pendiente)
+    const matchesStatus =
+      filterStatus === "all" ||
+      (filterStatus === "completed"
+        ? currentTodo.completed
+        : !currentTodo.completed);
+
     // Devolvemos la tarea si se cumplen los siguientes criterios
-    return matchesSearch && matchesCategory;
+    return matchesSearch && matchesCategory && matchesStatus;
   });
 
   return (
@@ -81,6 +92,8 @@ export const TodoListApp = () => {
               onSearchChange={setSearchQuery}
               filterCategory={filterCategory}
               onFilterCategoryChange={setFilterCategory}
+              filterStatus={filterStatus}
+              onFilterStatusChange={setFilterStatus}
             />
           </section>
 
