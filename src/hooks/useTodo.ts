@@ -1,34 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer } from "react";
 import type { Category, Todo } from "../types";
-
-const KEY_STORAGE_TODOS = "taskmaster-react";
+import {
+  initialState,
+  initTodoState,
+  KEY_STORAGE_TODOS,
+  todoReducer,
+} from "../reducers/todo-reducer";
 
 // Hook personalizado para gestionar el listado de tareas
 export const useTodo = () => {
-  // ? DECLARACIÓN DE ESTADO
-
-  const [todos, setTodos] = useState<Todo[]>((): Todo[] => {
-    // Al pasar una función a useState, React solo lee y parsea el localStorage una única vez al montar el componente, evitando bloqueos innecesarios en cada re-renderizado.
-    try {
-      const savedTodos = localStorage.getItem(KEY_STORAGE_TODOS);
-      if (!savedTodos) return [];
-      const parsedTodos = JSON.parse(savedTodos);
-      return Array.isArray(parsedTodos) ? parsedTodos : [];
-    } catch (error) {
-      console.error(
-        "Error al tratar de leer las tareas almacenadas en localStorage",
-        error,
-      );
-      return [];
-    }
-  });
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterCategory, setFilterCategory] = useState<Category | "Todas">(
-    "Todas",
+  // * Conectar el reducer con el custom hook
+  // El custom hook lo orquestará con base a las solicitudes del usuario
+  const [state, dispatch] = useReducer(
+    todoReducer,
+    initialState,
+    initTodoState,
   );
-  const [filterStatus, setFilterStatus] = useState<
-    "all" | "pending" | "completed"
-  >("all");
+
+  // * Obtener el estado declarado dentro del reducer
+  const { todos, searchQuery, filterCategory, filterStatus } = state;
 
   // ? EFECTOS SECUNDARIOS
 
@@ -44,55 +34,46 @@ export const useTodo = () => {
     }
   }, [todos]);
 
-  // ? MANEJADORES DE CAMBIO EN EL ESTADO
+  // ? MANEJADORES QUE ENVUELVEN AL DISPATCH (Action Creators)
 
   // Función para registrar una nueva tarea
   const handleAddTodo = (todo: Todo): void => {
-    setTodos((prevTodos) => [...prevTodos, todo]);
+    dispatch({ type: "add-todo", payload: { todo } });
   };
 
   // Función para eliminar una tarea por su id
   const handleRemoveTodo = (id: Todo["id"]): void => {
-    setTodos((prevTodos) =>
-      prevTodos.filter((currentTodo) => currentTodo.id !== id),
-    );
+    dispatch({ type: "remove-todo", payload: { id } });
   };
 
   // Función para actualizar el titulo de una tarea por su id
-  const handleUpdateTodoTitle = (id: Todo["id"], title: string) => {
-    setTodos((prevTodos) =>
-      prevTodos.map((currentTodo) => {
-        if (currentTodo.id === id) {
-          return {
-            ...currentTodo,
-            title,
-          };
-        }
-        return currentTodo;
-      }),
-    );
+  const handleUpdateTodoTitle = (id: Todo["id"], title: string): void => {
+    dispatch({ type: "update-title-todo", payload: { id, title } });
   };
 
   // Función para alternar el estado de una tarea por su id (Completado / No completado)
-  const handleToggleTodoStatus = (id: Todo["id"]) => {
-    setTodos((prevTodos) =>
-      prevTodos.map((currentTodo) => {
-        if (currentTodo.id === id) {
-          return {
-            ...currentTodo,
-            completed: !currentTodo.completed,
-          };
-        }
-        return currentTodo;
-      }),
-    );
+  const handleToggleTodoStatus = (id: Todo["id"]): void => {
+    dispatch({ type: "toggle-status-todo", payload: { id } });
   };
 
   // Función para eliminar todas las tareas marcadas como completadas
-  const handleRemoveCompletedTodos = () => {
-    setTodos((prevTodos) =>
-      prevTodos.filter((currentTodo) => !currentTodo.completed),
-    );
+  const handleRemoveCompletedTodos = (): void => {
+    dispatch({ type: "remove-completed-todos" });
+  };
+
+  // Función para establecer el filtro de búsqueda
+  const setSearchQuery = (query: string): void => {
+    dispatch({ type: "set-search-query", payload: { query } });
+  };
+
+  // Función para establecer el filtro de categorías
+  const setFilterCategory = (category: Category | "Todas"): void => {
+    dispatch({ type: "set-filter-category", payload: { category } });
+  };
+
+  // Función para establecer el filtro de status
+  const setFilterStatus = (status: "all" | "pending" | "completed"): void => {
+    dispatch({ type: "set-filter-status", payload: { status } });
   };
 
   // *? ESTADO DERIVADO
@@ -135,11 +116,10 @@ export const useTodo = () => {
   const completionPercentage =
     todos.length === 0 ? 0 : Math.round((completedTodos / totalTodos) * 100);
 
-  // ? INFORMACIÓN EXPUESTA DE FORMA PÚBLICA
+  // ? CONTRATO PÚBLICO
 
   return {
     // ESTADO
-
     searchQuery,
     filterCategory,
     filterStatus,
@@ -153,7 +133,6 @@ export const useTodo = () => {
     handleUpdateTodoTitle,
     handleToggleTodoStatus,
     handleRemoveCompletedTodos,
-
     // ESTADO DERIVADO
     filteredTodos,
     totalTodos,

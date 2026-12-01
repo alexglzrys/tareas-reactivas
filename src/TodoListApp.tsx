@@ -29,6 +29,7 @@ export const TodoListApp = () => {
     completionPercentage,
   } = useTodo();
 
+  // * La lógica de esta tarea involucra UI/confirmation, por tanto debe ser gestionada dentro del componente (presentación)
   // Función para eliminar todas las tareas marcadas como completadas
   const removeCompletedTodos = () => {
     toast.warning("¿Deseas continuar?", {

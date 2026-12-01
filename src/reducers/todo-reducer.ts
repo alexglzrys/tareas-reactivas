@@ -1,6 +1,6 @@
 import type { Category, Todo } from "../types";
 
-const KEY_STORAGE_TODOS = "taskmaster-react";
+export const KEY_STORAGE_TODOS = "taskmaster-react";
 
 // ? Obtener información desde localStorage
 const getLocalStorage = (): Todo[] => {
