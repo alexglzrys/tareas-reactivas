@@ -29,38 +29,61 @@ export const todoReducer = (
   state: TodoState,
   action: TodoActions,
 ): TodoState => {
-  // Todo: Acción para agregar una nueva tarea
+  // Acción para agregar una nueva tarea
   if (action.type === "add-todo") {
     return {
       ...state,
+      todos: [...state.todos, action.payload.todo],
     };
   }
 
-  // Todo: Acción para remover una tarea
+  // Acción para remover una tarea
   if (action.type === "remove-todo") {
     return {
       ...state,
+      todos: state.todos.filter(
+        (currentTodo) => currentTodo.id !== action.payload.id,
+      ),
     };
   }
 
-  // Todo: Acción para actualizar el título de una tarea
+  // Acción para actualizar el título de una tarea
   if (action.type === "update-title-todo") {
     return {
       ...state,
+      todos: state.todos.map((currentTodo) => {
+        if (currentTodo.id === action.payload.id) {
+          return {
+            ...currentTodo,
+            title: action.payload.title,
+          };
+        }
+        return currentTodo;
+      }),
     };
   }
 
-  // Todo: Acción para alternar el estado completado de una tarea
+  // Acción para alternar el estado completado de una tarea
   if (action.type === "toggle-status-todo") {
     return {
       ...state,
+      todos: state.todos.map((currentTodo) => {
+        if (currentTodo.id === action.payload.id) {
+          return {
+            ...currentTodo,
+            completed: !currentTodo.completed,
+          };
+        }
+        return currentTodo;
+      }),
     };
   }
 
-  // Todo: Acción para remover todas las tareas marcadas como completadas
+  // Acción para remover todas las tareas marcadas como completadas
   if (action.type === "remove-completed-todos") {
     return {
       ...state,
+      todos: state.todos.filter((currentTodo) => !currentTodo.completed),
     };
   }
 
