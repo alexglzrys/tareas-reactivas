@@ -4,9 +4,11 @@ import { TodoHeader } from "./components/TodoHeader";
 import { TodoInput } from "./components/TodoInput";
 import type { Todo } from "./types";
 import { TodoList } from "./components/TodoList";
+import { TodoFilters } from "./components/TodoFilters";
 
 export const TodoListApp = () => {
   const [todos, setTodos] = useState<Todo[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Función para registrar una nueva tarea
   const handleAddTodo = (todo: Todo): void => {
@@ -50,17 +52,32 @@ export const TodoListApp = () => {
     );
   };
 
+  const filteredTodos = todos.filter((currentTodo) => {
+    // Filtro por campo de búsqueda (título)
+    const matchesSearch = currentTodo.title
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase());
+
+    return matchesSearch;
+  });
+
   return (
     <>
       <Toaster />
       <main className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <TodoHeader />
+          <section>
+            <TodoFilters
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+            />
+          </section>
 
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <section className="lg:col-span-7 order-2 lg:order-1">
               <TodoList
-                todos={todos}
+                todos={filteredTodos}
                 onHandleRemoveTodo={handleRemoveTodo}
                 onHandleUpdateTodoTitle={handleUpdateTodoTitle}
                 onHandleToggleTodoStatus={handleToggleTodoStatus}
@@ -69,6 +86,12 @@ export const TodoListApp = () => {
 
             <aside className="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-8">
               <TodoInput onHandleAddTodo={handleAddTodo} />
+              <div className="mt-6 p-4 bg-indigo-50/50 rounded-xl border border-indigo-100">
+                <p className="text-sm text-indigo-700 leading-relaxed">
+                  <strong>Tip: </strong>Puedes marcar tareas como completadas
+                  haciendo click directamente en el círculo de estado
+                </p>
+              </div>
             </aside>
           </section>
         </div>
