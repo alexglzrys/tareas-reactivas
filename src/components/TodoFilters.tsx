@@ -1,46 +1,7 @@
-import {
-  CheckCircle2,
-  Circle,
-  Filter,
-  Search,
-  type LucideIcon,
-} from "lucide-react";
+import { Filter, Search } from "lucide-react";
 import type { Category } from "../types";
 import { useTodoContext } from "../hooks/useTodoContext";
-
-const categories: (Category | "Todas")[] = [
-  "Todas",
-  "General",
-  "Trabajo",
-  "Hogar",
-  "Personal",
-  "Estudio",
-];
-
-const statusOption: StatusOptions[] = [
-  {
-    id: "all",
-    label: "Todas",
-    icon: null,
-  },
-  {
-    id: "pending",
-    label: "Pendientes",
-    icon: Circle, // Referencia al componente (sin comillas ni < />)
-  },
-  {
-    id: "completed",
-    label: "Completadas",
-    icon: CheckCircle2,
-  },
-];
-
-// Estructura de cada opción referente al status de la tarea
-interface StatusOptions {
-  id: "all" | "pending" | "completed";
-  label: string;
-  icon: LucideIcon | null;
-}
+import { categoryOptions, statusOption } from "../data";
 
 // Componente controlado puro (recibe los valores directamente desde el padre para evitar estado duplicado)
 export const TodoFilters = () => {
@@ -79,7 +40,7 @@ export const TodoFilters = () => {
               setFilterCategory(e.target.value as Category | "Todas")
             }
           >
-            {categories.map((currentCategory) => (
+            {categoryOptions.map((currentCategory) => (
               <option key={currentCategory} value={currentCategory}>
                 {currentCategory}
               </option>

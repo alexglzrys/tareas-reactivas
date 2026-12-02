@@ -1,4 +1,4 @@
-import type { Category, Todo } from "../types";
+import type { Category, FilterCategory, FilterStatus, Todo } from "../types";
 
 export const KEY_STORAGE_TODOS = "taskmaster-react";
 
@@ -22,8 +22,8 @@ const getLocalStorage = (): Todo[] => {
 export type TodoState = {
   todos: Todo[];
   searchQuery: string;
-  filterCategory: Category | "Todas";
-  filterStatus: "all" | "pending" | "completed";
+  filterCategory: FilterCategory;
+  filterStatus: FilterStatus;
 };
 
 // * Definir estado inicial

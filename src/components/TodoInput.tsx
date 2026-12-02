@@ -2,14 +2,7 @@ import { CirclePlus, Layers, PlusCircle, Type } from "lucide-react";
 import type { Category, Todo } from "../types";
 import { useState, type ChangeEvent, type SubmitEvent } from "react";
 import { useTodoContext } from "../hooks/useTodoContext";
-
-const categories: Category[] = [
-  "General",
-  "Trabajo",
-  "Hogar",
-  "Personal",
-  "Estudio",
-];
+import { categories } from "../data";
 
 interface FormState {
   title: string;
