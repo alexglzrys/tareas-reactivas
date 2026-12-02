@@ -1,12 +1,10 @@
 import { CheckCircle2, Target } from "lucide-react";
+import { useTodoContext } from "../hooks/useTodoContext";
 
-interface ProgressIndicatorProps {
-  completionPercentage: number;
-}
+export const ProgressIndicator = () => {
+  // Extraer las partes del contexto que este componete necesita
+  const { completionPercentage } = useTodoContext();
 
-export const ProgressIndicator = ({
-  completionPercentage,
-}: ProgressIndicatorProps) => {
   // Calcular el color de la barra de progreso con base en el porcentaje de tareas completadas
   const progressBarColorClass =
     completionPercentage === 100

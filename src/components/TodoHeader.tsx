@@ -1,11 +1,10 @@
 import { CheckCircle, LayoutList, ListTodo } from "lucide-react";
+import { useTodoContext } from "../hooks/useTodoContext";
 
-interface TodoHeaderProps {
-  totalTodos: number;
-  pendingTodos: number;
-}
+export const TodoHeader = () => {
+  // Extraer las partes del contexto que este componete necesita
+  const { totalTodos, pendingTodos } = useTodoContext();
 
-export const TodoHeader = ({ totalTodos, pendingTodos }: TodoHeaderProps) => {
   return (
     <header className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
       <div>

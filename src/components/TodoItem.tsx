@@ -2,20 +2,17 @@ import { Check, CheckCircle2, Edit3, Save, Tag, Trash2, X } from "lucide-react";
 import type { Todo } from "../types";
 import { toast } from "sonner";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useTodoContext } from "../hooks/useTodoContext";
 
 interface TodoItemProps {
   todo: Todo;
-  onHandleRemoveTodo: (id: Todo["id"]) => void;
-  onHandleUpdateTodoTitle: (id: Todo["id"], title: string) => void;
-  onHandleToggleTodoStatus: (id: Todo["id"]) => void;
 }
 
-export const TodoItem = ({
-  todo,
-  onHandleRemoveTodo,
-  onHandleUpdateTodoTitle,
-  onHandleToggleTodoStatus,
-}: TodoItemProps) => {
+export const TodoItem = ({ todo }: TodoItemProps) => {
+  // Extraer las partes del contexto que este componete necesita
+  const { handleRemoveTodo, handleUpdateTodoTitle, handleToggleTodoStatus } =
+    useTodoContext();
+
   const [isEditing, setIsEditing] = useState(false);
   const [editingTitle, setEditingTitle] = useState("");
 
@@ -55,7 +52,7 @@ export const TodoItem = ({
       action: {
         label: "Eliminar",
         onClick: () => {
-          onHandleRemoveTodo(id);
+          handleRemoveTodo(id);
           toast.success("Tarea eliminada correctamente", {
             description: `Se ha borrado ${deletedTitle}`,
             duration: 2000,
@@ -89,7 +86,7 @@ export const TodoItem = ({
       // Si el nuevo titulo está vacío, se conserva el original
       setEditingTitle(todo.title);
     } else {
-      onHandleUpdateTodoTitle(todo.id, trimmedTitle);
+      handleUpdateTodoTitle(todo.id, trimmedTitle);
       toast.success("Tarea actualizada", {
         description: `La tarea ha sido actualizada a: ${trimmedTitle}`,
         duration: 2000,
@@ -99,11 +96,11 @@ export const TodoItem = ({
   };
 
   // Función para alternar el estado de una tarea seleccionada (completado | no completado)
-  const handleToggleTodoStatus = (id: Todo["id"]) => {
+  const handleToggleStatus = (id: Todo["id"]) => {
     // Calcular el nuevo estado antes de enviarlo
     const willBeCompleted = !todo.completed;
     // Actualizar el estado en el componente padre
-    onHandleToggleTodoStatus(id);
+    handleToggleTodoStatus(id);
     // Si la tarea fue marcada como completada, mostrar notificación (el estado es asincróno en React)
     if (willBeCompleted) {
       toast.success("Tarea completada", {
@@ -126,7 +123,7 @@ export const TodoItem = ({
             type="checkbox"
             className="hidden"
             checked={todo.completed}
-            onChange={() => handleToggleTodoStatus(todo.id)}
+            onChange={() => handleToggleStatus(todo.id)}
           />
           <span
             className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${todo.completed ? "bg-emerald-500 border-emerald-500" : "border-slate-300 hover:border-emerald-400"}`}

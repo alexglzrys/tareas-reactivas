@@ -1,6 +1,7 @@
 import { CirclePlus, Layers, PlusCircle, Type } from "lucide-react";
 import type { Category, Todo } from "../types";
 import { useState, type ChangeEvent, type SubmitEvent } from "react";
+import { useTodoContext } from "../hooks/useTodoContext";
 
 const categories: Category[] = [
   "General",
@@ -20,11 +21,10 @@ const initialFormState: FormState = {
   category: "General",
 };
 
-interface TodoInputProps {
-  onHandleAddTodo: (todo: Todo) => void;
-}
+export const TodoInput = () => {
+  // Extraer las partes del contexto que este componete necesita
+  const { handleAddTodo } = useTodoContext();
 
-export const TodoInput = ({ onHandleAddTodo }: TodoInputProps) => {
   const [form, setForm] = useState<FormState>(initialFormState);
 
   // Manejador de cambio de valor en campos de formulario (inputs controlados)
@@ -51,7 +51,7 @@ export const TodoInput = ({ onHandleAddTodo }: TodoInputProps) => {
       completed: false,
     };
 
-    onHandleAddTodo(newTodo);
+    handleAddTodo(newTodo);
     setForm(initialFormState);
   };
 

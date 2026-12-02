@@ -6,6 +6,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Category } from "../types";
+import { useTodoContext } from "../hooks/useTodoContext";
 
 const categories: (Category | "Todas")[] = [
   "Todas",
@@ -41,24 +42,18 @@ interface StatusOptions {
   icon: LucideIcon | null;
 }
 
-interface TodoFiltersProps {
-  searchQuery: string;
-  filterCategory: Category | "Todas";
-  filterStatus: "all" | "pending" | "completed";
-  onSearchChange: (query: string) => void;
-  onFilterCategoryChange: (category: Category | "Todas") => void;
-  onFilterStatusChange: (status: "all" | "pending" | "completed") => void;
-}
-
 // Componente controlado puro (recibe los valores directamente desde el padre para evitar estado duplicado)
-export const TodoFilters = ({
-  searchQuery,
-  filterCategory,
-  filterStatus,
-  onSearchChange,
-  onFilterCategoryChange,
-  onFilterStatusChange,
-}: TodoFiltersProps) => {
+export const TodoFilters = () => {
+  // Extraer las partes del contexto que este componete necesita
+  const {
+    searchQuery,
+    filterCategory,
+    filterStatus,
+    setSearchQuery,
+    setFilterCategory,
+    setFilterStatus,
+  } = useTodoContext();
+
   return (
     <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-6 space-y-4">
       <div className="flex flex-col md:flex-row gap-4">
@@ -70,7 +65,7 @@ export const TodoFilters = ({
             placeholder="Buscar tarea..."
             className="bg-transparent border-none outline-none w-full text-sm text-slate-700"
             value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
+            onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
 
@@ -81,7 +76,7 @@ export const TodoFilters = ({
             className="bg-transparent border-none outline-none text-sm text-slate-700 cursor-pointer"
             value={filterCategory}
             onChange={(e) =>
-              onFilterCategoryChange(e.target.value as Category | "Todas")
+              setFilterCategory(e.target.value as Category | "Todas")
             }
           >
             {categories.map((currentCategory) => (
@@ -101,7 +96,7 @@ export const TodoFilters = ({
               <button
                 key={currentOption.id}
                 className={`flex items-center gap-2 px-4 py-1.5 rounded-md text-sm cursor-pointer font-bold transition-all ${filterStatus === currentOption.id ? "bg-white text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
-                onClick={() => onFilterStatusChange(currentOption.id)}
+                onClick={() => setFilterStatus(currentOption.id)}
               >
                 {/* Renderizar el icono de forma condicional en tiempo de ejecución */}
                 {Icon && <Icon size={14} />} <span>{currentOption.label}</span>
